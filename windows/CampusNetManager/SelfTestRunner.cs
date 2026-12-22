@@ -114,13 +114,11 @@ public static class SelfTestRunner
                     : "启动项状态切换异常"
             );
 
-            var trustedMacs = TrustedMacStore.Load();
+            // 通用版不再读取 trusted-macs.txt，也不再保存任何固定 MAC
             Check(
                 "受信任设备模式",
                 true,
-                trustedMacs.Count > 0
-                    ? $"专用版，受信任 MAC {trustedMacs.Count} 个"
-                    : "通用版，不保存固定 MAC"
+                "通用版，不保存固定 MAC"
             );
 
             if (!string.IsNullOrEmpty(password) && currentSsidConfigured)

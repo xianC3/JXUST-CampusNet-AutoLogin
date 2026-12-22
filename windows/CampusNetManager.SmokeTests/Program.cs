@@ -122,6 +122,7 @@ Check(
 using var server = new MockSelfServiceServer(captchaBytes);
 server.Start();
 
+// 以下 MAC（如 AA:BB:CC:DD:EE:FF、AABBCCDDEEFF 等）均为单元测试虚构示例，不对应任何真实设备。
 server.OwnMac = "AABBCCDDEEFF";
 server.OwnSessionId = "55";
 server.Sessions.Clear();

@@ -23,6 +23,7 @@ import java.net.Inet4Address;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
+import java.util.Collections;
 import java.util.Date;
 import java.util.Locale;
 import java.util.Random;
@@ -121,7 +122,6 @@ final class CampusLoginClient {
 
         if (portalRecognized && isOnline(status)) {
             String onlineUid = status.optString("uid", loginAccount);
-            rememberMac(status.optString("olmac", ""));
             if (!InternetChecker.isAvailable(context, wifiNetwork)) {
                 return new Result(
                         false,
@@ -179,7 +179,7 @@ final class CampusLoginClient {
                                 account,
                                 password,
                                 deviceMac,
-                                TrustedMacStore.load(context),
+                                Collections.emptySet(),
                                 AppConfig.PERSONAL_MODE
                         );
                 appendLog(context, "LIMIT " + cleanup.message);
@@ -454,6 +454,10 @@ final class CampusLoginClient {
         return builder.toString();
     }
 
+    /**
+     * 仅在内存中临时读取当前 Wi-Fi 或网卡的 MAC，用于匹配门户在线会话。
+     * 通用版不保存、不读取任何历史 MAC，读取不到时返回空字符串。
+     */
     private String trustedDeviceMac() {
         String wifiMac = "";
         try {
@@ -468,36 +472,14 @@ final class CampusLoginClient {
         } catch (Exception ignored) {
         }
         if (SelfServiceClient.isPlausibleMac(wifiMac)) {
-            rememberMac(wifiMac);
             return wifiMac;
         }
 
         String interfaceMac = SelfServiceClient.findInterfaceMac();
         if (SelfServiceClient.isPlausibleMac(interfaceMac)) {
-            rememberMac(interfaceMac);
             return interfaceMac;
         }
-
-        SharedPreferences prefs =
-                context.getSharedPreferences(AppConfig.PREFS, Context.MODE_PRIVATE);
-        String saved = SelfServiceClient.normalizeMac(
-                prefs.getString(AppConfig.KEY_DEVICE_MAC, ""));
-        if (SelfServiceClient.isPlausibleMac(saved)) {
-            return saved;
-        }
         return "";
-    }
-
-    private void rememberMac(String mac) {
-        String normalized = SelfServiceClient.normalizeMac(mac);
-        if (!SelfServiceClient.isPlausibleMac(normalized)) {
-            return;
-        }
-        context.getSharedPreferences(AppConfig.PREFS, Context.MODE_PRIVATE)
-                .edit()
-                .putString(AppConfig.KEY_DEVICE_MAC, normalized)
-                .apply();
-        TrustedMacStore.remember(context, normalized);
     }
 
     static void appendLog(Context context, String message) {

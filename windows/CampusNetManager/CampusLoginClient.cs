@@ -294,15 +294,15 @@ public sealed class CampusLoginClient
                 _settings.ProviderSuffix
             ).LocalAccount;
             var deviceMac = NetworkService.GetWifiMacAddress();
-            var trustedMacs = TrustedMacStore.Load();
+            // 通用版不读取任何本地 MAC 名单，固定使用“只注销最旧会话”的清理策略
             var cleanup = await SelfServiceClient.CleanupOwnSessionsAsync(
                 localAccount,
                 password,
                 deviceMac,
                 _bindToWifi ? ip : null,
                 _settings.SelfServiceBase,
-                trustedMacs,
-                trustedMacs.Count > 0,
+                trustedMacs: null,
+                personalMode: false,
                 cancellationToken: cancellationToken
             );
             _log("LIMIT " + cleanup.Message);

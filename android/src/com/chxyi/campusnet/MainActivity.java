@@ -87,7 +87,7 @@ public class MainActivity extends Activity {
         if (AccountStore.account(this).isEmpty()) {
             hintText.setText("通用版：首次使用请在下方填写自己的校园网账号和密码。应用只会在名单中的校园 Wi-Fi 下访问门户，其他网络会直接跳过。");
         } else {
-            hintText.setText("个人版已预置账号和校园网配置。应用只会在名单中的校园 Wi-Fi 下访问门户，家庭网络、热点和其他 Wi-Fi 会直接跳过。");
+            hintText.setText("已保存校园网账号。应用只会在名单中的校园 Wi-Fi 下访问门户，家庭网络、热点和其他 Wi-Fi 会直接跳过。");
         }
         String[] providerNames = new String[ProviderCatalog.OPTIONS.length];
         for (int i = 0; i < ProviderCatalog.OPTIONS.length; i++) {
